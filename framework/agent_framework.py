@@ -7,7 +7,7 @@ from agents.messaging_agent import generate_market_report
 
 def run_agent(user_query):
     """
-    Coordinate all agents and generate the final market report.
+    Coordinate all agents and return the final market report.
     """
 
     # 1. Planning Agent
@@ -38,7 +38,7 @@ def run_agent(user_query):
 
 if __name__ == "__main__":
 
-    query = input("Ask about Nepal's gold and silver prices: ")
+    query = "What are today's gold and silver prices?"
 
     final_report = run_agent(query)
 
