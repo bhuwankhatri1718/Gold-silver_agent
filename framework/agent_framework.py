@@ -2,54 +2,44 @@
 from agents.planning_agent import create_plan
 from agents.scanner_agent import fetch_market_prices
 from agents.ensemble_agent import analyze_market
+from agents.messaging_agent import generate_market_report
 
 
 def run_agent(user_query):
+    """
+    Coordinate all agents and generate the final market report.
+    """
 
-    # Step 1: Planning
+    # 1. Planning Agent
     plan = create_plan(user_query)
 
     print("\n--- EXECUTION PLAN ---")
     print(plan)
 
-    # Step 2: Scanning
-    if plan["task"] == "fetch_market_prices":
+    if plan["task"] != "fetch_market_prices":
+        return "Sorry, I could not understand your request."
 
-        prices = fetch_market_prices()
+    # 2. Scanner Agent
+    prices = fetch_market_prices()
 
-        # Step 3: Analysis
-        analysis = analyze_market(prices)
+    # 3. Ensemble Agent
+    analysis = analyze_market(prices)
 
-        return {
-            "prices": prices,
-            "analysis": analysis
-        }
-
-    return {
-        "error": "Sorry, I could not understand your request."
+    # 4. Messaging Agent
+    result = {
+        "prices": prices,
+        "analysis": analysis
     }
+
+    report = generate_market_report(result)
+
+    return report
 
 
 if __name__ == "__main__":
 
-    result = run_agent("What is the gold and silver price today?")
+    query = input("Ask about Nepal's gold and silver prices: ")
 
-    print("\n--- MARKET RESULTS ---")
+    final_report = run_agent(query)
 
-    if "error" not in result:
-
-        for metal, units in result["analysis"].items():
-
-            print(f"\n{metal.upper()}")
-
-            for unit, data in units.items():
-
-                print(f"\n{unit}")
-                print("Today's Price:", data["today"])
-                print("Yesterday's Price:", data["yesterday"])
-                print("Change:", data["difference"])
-                print("Percentage:", data["percentage_change"], "%")
-                print("Trend:", data["trend"])
-
-    else:
-        print(result["error"])
+    print("\n" + final_report)
